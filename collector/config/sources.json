@@ -1,0 +1,145 @@
+{
+  "dvids": {
+    "enabled": true,
+    "account": {
+      "platform": "dvids",
+      "platform_uid": "dvids:official",
+      "handle": "DVIDS",
+      "display_name": "Defense Visual Information Distribution Service",
+      "account_class": "official_media",
+      "verification": "directory_confirmed",
+      "org": "DOD"
+    },
+    "feeds": [
+      {
+        "url": "https://www.dvidshub.net/rss/images",
+        "kind": "image",
+        "channel": "dvids:rss:images"
+      },
+      {
+        "url": "https://www.dvidshub.net/rss/news",
+        "kind": "news",
+        "channel": "dvids:rss:news"
+      }
+    ]
+  },
+  "rss": {
+    "enabled": true,
+    "feeds": [
+      {
+        "url": "https://taskandpurpose.com/feed/",
+        "platform_uid": "taskandpurpose.com",
+        "handle": "Task & Purpose",
+        "display_name": "Task & Purpose",
+        "account_class": "defense_media",
+        "verification": "published_feed",
+        "lang": "en"
+      },
+      {
+        "url": "https://www.defenseone.com/rss/all/",
+        "platform_uid": "defenseone.com",
+        "handle": "Defense One",
+        "display_name": "Defense One",
+        "account_class": "defense_media",
+        "verification": "published_feed",
+        "lang": "en"
+      },
+      {
+        "url": "https://www.airandspaceforces.com/feed/",
+        "platform_uid": "airandspaceforces.com",
+        "handle": "Air & Space Forces",
+        "display_name": "Air & Space Forces Magazine",
+        "account_class": "defense_media",
+        "verification": "published_feed",
+        "lang": "en"
+      }
+    ]
+  },
+  "gov_rss": {
+    "enabled": true,
+    "note": "本机对 *.mil 全域不可达，仅在云端节点（GitHub Actions runner）执行；URL 为候选，执行前由 probe 实测确认。",
+    "feeds": [
+      {
+        "url": "https://www.defense.gov/DesktopModules/ArticleCS/RSS.ashx?max=20&ContentType=1&Site=945",
+        "platform_uid": "defense.gov",
+        "handle": "U.S. Department of Defense",
+        "display_name": "美国国防部",
+        "account_class": "official_unit",
+        "verification": "official_domain",
+        "org": "DOD",
+        "lang": "en"
+      },
+      {
+        "url": "https://www.navy.mil/DesktopModules/ArticleCS/RSS.ashx?max=20&ContentType=1&Site=1060",
+        "platform_uid": "navy.mil",
+        "handle": "U.S. Navy",
+        "display_name": "美国海军",
+        "account_class": "official_unit",
+        "verification": "official_domain",
+        "org": "NAVY",
+        "lang": "en"
+      },
+      {
+        "url": "https://www.af.mil/DesktopModules/ArticleCS/RSS.ashx?max=20&ContentType=1&Site=1",
+        "platform_uid": "af.mil",
+        "handle": "U.S. Air Force",
+        "display_name": "美国空军",
+        "account_class": "official_unit",
+        "verification": "official_domain",
+        "org": "USAF",
+        "lang": "en"
+      },
+      {
+        "url": "https://www.marines.mil/DesktopModules/ArticleCS/RSS.ashx?max=20&ContentType=1&Site=2",
+        "platform_uid": "marines.mil",
+        "handle": "U.S. Marine Corps",
+        "display_name": "美国海军陆战队",
+        "account_class": "official_unit",
+        "verification": "official_domain",
+        "org": "USMC",
+        "lang": "en"
+      },
+      {
+        "url": "https://www.spaceforce.mil/DesktopModules/ArticleCS/RSS.ashx?max=20&ContentType=1&Site=3",
+        "platform_uid": "spaceforce.mil",
+        "handle": "U.S. Space Force",
+        "display_name": "美国太空军",
+        "account_class": "official_unit",
+        "verification": "official_domain",
+        "org": "USSF",
+        "lang": "en"
+      }
+    ]
+  },
+  "truth": {
+    "enabled": false,
+    "handles": [
+      {
+        "acct": "realDonaldTrump",
+        "account_class": "official_leader",
+        "org": "DOD"
+      }
+    ]
+  },
+  "youtube": {
+    "enabled": false,
+    "channels": [
+      {
+        "url": "https://www.youtube.com/@USArmy/videos",
+        "handle": "USArmy",
+        "display_name": "U.S. Army",
+        "account_class": "official_unit",
+        "org": "ARMY",
+        "lang": "en"
+      },
+      {
+        "url": "https://www.youtube.com/@USNavy/videos",
+        "handle": "USNavy",
+        "display_name": "U.S. Navy",
+        "account_class": "official_unit",
+        "org": "NAVY",
+        "lang": "en"
+      }
+    ]
+  }
+}

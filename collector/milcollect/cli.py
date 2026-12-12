@@ -1,0 +1,243 @@
+"""命令行入口：init / collect / pack / ingest / render / loop / status。"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from datetime import datetime
+from pathlib import Path
+
+from . import config
+from .config import DIRS, ensure_dirs
+from .ingest import ingest
+from .pack import pack
+from .render import render_all
+from .store import connect, init_db
+from .utils import dump_jsonl, now_iso
+
+
+def cmd_init(_args) -> None:
+    ensure_dirs()
+    init_db()
+    print(f"[init] 数据库：{config.DB_PATH}")
+    print(f"[init] 目录：outbox / dist / inbox / storage / web / reports 已就绪")
+
+
+def _run_source(name: str, limit: int, download: bool, media_dir: Path):
+    if name == "dvids":
+        from .platforms import dvids
+        return dvids.collect(limit=limit, download=download, media_dir=media_dir)
+    if name == "rss":
+        from .platforms import rss_media
+        return rss_media.collect(limit=limit, download=download, media_dir=media_dir)
+    if name == "gov_rss":
+        from .platforms import rss_media
+        return rss_media.collect_gov(limit=limit, download=download, media_dir=media_dir)
+    if name == "truth":
+        from .platforms import truth
+        return truth.collect(limit=limit, download=download, media_dir=media_dir)
+    if name == "youtube":
+        from .platforms import youtube
+        return youtube.collect(limit=limit, download=download, media_dir=media_dir)
+    if name == "mirror":
+        from .platforms import mirror
+        return mirror.collect(limit=limit, download=download, media_dir=media_dir)
+    raise ValueError(f"未知来源：{name}")
+
+
+def cmd_collect(args) -> Path:
+    ensure_dirs()
+    init_db()
+    run_id = "run-" + datetime.now().strftime("%Y%m%d-%H%M%S")
+    run_dir = DIRS["outbox"] / run_id
+    media_dir = run_dir / "media"
+    run_dir.mkdir(parents=True, exist_ok=True)
+
+    if args.source == "all":
+        names = ["dvids", "rss", "mirror"]
+    elif args.source == "cloud":
+        # 云端节点专用：本机不可达的信源在这里跑，跑完打包回推
+        names = ["dvids", "rss", "gov_rss", "truth", "youtube"]
+    else:
+        names = [s.strip() for s in args.source.split(",") if s.strip()]
+
+    accounts: list[dict] = []
+    posts: list[dict] = []
+    seen_acc: set[tuple[str, str]] = set()
+
+    for name in names:
+        try:
+            result = _run_source(name, args.limit, not args.no_media, media_dir)
+        except Exception as exc:
+            print(f"[collect] {name} 失败：{exc}")
+            continue
+
+        for acc in (result.get("accounts") or ([result["account"]] if result.get("account") else [])):
+            key = (acc["platform"], acc["platform_uid"])
+            if key not in seen_acc:
+                seen_acc.add(key)
+                accounts.append(acc)
+        got = result.get("posts") or []
+        posts.extend(got)
+        print(f"[collect] {name} -> {len(got)} 条")
+
+    if not posts:
+        raise SystemExit("没有采集到任何数据，终止。")
+
+    dump_jsonl(run_dir / "accounts.jsonl", accounts)
+    dump_jsonl(run_dir / "posts.jsonl", posts)
+    print(f"[collect] 输出：{run_dir}  账号 {len(accounts)} / 帖子 {len(posts)}")
+    return run_dir
+
+
+def cmd_pack(args) -> Path:
+    outbox = Path(args.inbox) if args.inbox else _latest_run()
+    if not outbox or not outbox.exists():
+        raise SystemExit("找不到可打包的 outbox，先执行 collect。")
+    return pack(outbox)
+
+
+def _latest_run() -> Path | None:
+    runs = sorted([p for p in DIRS["outbox"].glob("run-*") if p.is_dir()])
+    return runs[-1] if runs else None
+
+
+def _latest_shard() -> Path | None:
+    shards = sorted(DIRS["dist"].glob("shard-*.zip"))
+    return shards[-1] if shards else None
+
+
+def cmd_ingest(args) -> None:
+    shard = Path(args.shard) if args.shard else _latest_shard()
+    if not shard or not shard.exists():
+        raise SystemExit("找不到 shard。")
+    print(f"[ingest] shard：{shard}")
+    ingest(shard)
+
+
+def cmd_render(_args) -> None:
+    render_all()
+
+
+def cmd_loop(args) -> None:
+    cmd_init(args)
+    run_dir = cmd_collect(args)
+    shard = pack(run_dir)
+    ingest(shard)
+    render_all()
+
+
+def cmd_reclassify(_args) -> None:
+    """规则更新后重算军种与标签，不改变原文与哈希。"""
+    from .taxonomy import detect_services, detect_tags
+
+    defaults = {"dvids": "官方影像", "rss": "国防媒体", "truth": "高层表态", "youtube": "视频"}
+    conn = connect()
+    rows = conn.execute("SELECT id, platform, post_type, title, text_raw FROM post").fetchall()
+    for r in rows:
+        title = r["title"] or ""
+        blob = f"{title}\n{r['text_raw'] or ''}"
+        services = detect_services(title) or detect_services(blob)
+        default = defaults.get(r["platform"])
+        if r["platform"] == "dvids" and r["post_type"] == "news":
+            default = "官方通稿"
+        tags = detect_tags(blob, defaults=[default] if default else [])
+        conn.execute(
+            "UPDATE post SET service_hint=?, tags_json=? WHERE id=?",
+            (",".join(services), json.dumps(tags, ensure_ascii=False), r["id"]),
+        )
+    conn.commit()
+    conn.close()
+    print(f"[reclassify] 已重算 {len(rows)} 条")
+
+
+def cmd_probe(_args) -> None:
+    """实测当前节点对各个信源的可达性，用于确认「本机不可达 / 云端可达」。"""
+    from .config import sources
+    from .utils import http_get
+
+    cfg = sources()
+    targets: list[tuple[str, str]] = []
+    for f in (cfg.get("dvids") or {}).get("feeds", []):
+        targets.append((f"dvids:{f['kind']}", f["url"]))
+    for f in (cfg.get("rss") or {}).get("feeds", []):
+        targets.append((f"rss:{f['platform_uid']}", f["url"]))
+    for f in (cfg.get("gov_rss") or {}).get("feeds", []):
+        targets.append((f"gov:{f['platform_uid']}", f["url"]))
+    targets.append(("truth:api", "https://truthsocial.com/api/v1/accounts/lookup?acct=realDonaldTrump"))
+    targets.append(("x:fxtwitter", "https://api.fxtwitter.com/status/20"))
+
+    ok = 0
+    for name, url in targets:
+        try:
+            raw = http_get(url, timeout=25, retries=0)
+            ok += 1
+            print(f"[probe] OK   {name:<24} {len(raw):>8} B  {url}")
+        except Exception as exc:
+            print(f"[probe] FAIL {name:<24} {type(exc).__name__}: {exc}")
+    print(f"[probe] 可达 {ok}/{len(targets)}")
+
+
+def cmd_status(_args) -> None:
+    conn = connect()
+    rows = {
+        "帖子": conn.execute("SELECT COUNT(*) c FROM post").fetchone()["c"],
+        "账号": conn.execute("SELECT COUNT(*) c FROM account").fetchone()["c"],
+        "媒体": conn.execute("SELECT COUNT(*) c FROM media").fetchone()["c"],
+        "修订": conn.execute("SELECT COUNT(*) c FROM post_revision").fetchone()["c"],
+        "采集批次": conn.execute("SELECT COUNT(*) c FROM collect_run").fetchone()["c"],
+    }
+    print("== 库存 ==")
+    for k, v in rows.items():
+        print(f"  {k}: {v}")
+    print("== 最近批次 ==")
+    for r in conn.execute("SELECT run_id, fetched, inserted, updated, media_ok, finished_at FROM collect_run ORDER BY id DESC LIMIT 5"):
+        print(f"  {r['run_id']}  抓取{r['fetched']} 新增{r['inserted']} 更新{r['updated']} 媒体{r['media_ok']}  {r['finished_at']}")
+    print("== 平台分布 ==")
+    for r in conn.execute("SELECT platform, COUNT(*) c FROM post GROUP BY platform ORDER BY c DESC"):
+        print(f"  {r['platform']}: {r['c']}")
+    conn.close()
+
+
+def build_parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(prog="milcollect", description="美军信息跟踪 · 采集与入库")
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    sub.add_parser("init", help="初始化目录与数据库").set_defaults(func=cmd_init)
+
+    c = sub.add_parser("collect", help="采集")
+    c.add_argument("--source", default="all", help="all | cloud | dvids | rss | gov_rss | truth | youtube | mirror，可逗号组合")
+    c.add_argument("--limit", type=int, default=30, help="每个源/频道的条数上限")
+    c.add_argument("--no-media", action="store_true", help="只取元数据，不下载媒体")
+    c.set_defaults(func=cmd_collect)
+
+    pk = sub.add_parser("pack", help="打包 shard")
+    pk.add_argument("--inbox", default=None, help="指定 outbox 目录；默认取最新 run")
+    pk.set_defaults(func=cmd_pack)
+
+    ing = sub.add_parser("ingest", help="校验并入库")
+    ing.add_argument("--shard", default=None, help="zip 或解压目录；默认取最新 shard")
+    ing.set_defaults(func=cmd_ingest)
+
+    sub.add_parser("render", help="生成看板与日报").set_defaults(func=cmd_render)
+    sub.add_parser("reclassify", help="按最新规则重算军种与标签").set_defaults(func=cmd_reclassify)
+
+    lp = sub.add_parser("loop", help="一次跑完 collect → pack → ingest → render")
+    lp.add_argument("--source", default="all")
+    lp.add_argument("--limit", type=int, default=30)
+    lp.add_argument("--no-media", action="store_true")
+    lp.set_defaults(func=cmd_loop)
+
+    sub.add_parser("status", help="查看库存状态").set_defaults(func=cmd_status)
+    sub.add_parser("probe", help="实测各信源可达性（云端跑一遍最准）").set_defaults(func=cmd_probe)
+    return p
+
+
+def main() -> None:
+    parser = build_parser()
+    args = parser.parse_args()
+    args.func(args)
+
+
+if __name__ == "__main__":
+    main()

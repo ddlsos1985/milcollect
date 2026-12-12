@@ -1,0 +1,39 @@
+{
+  "rsshub_instances": [
+    "https://rsshub.liumingye.cn",
+    "https://rsshub.ktachibana.party",
+    "https://rsshub.woodland.cafe"
+  ],
+  "image_proxy": {
+    "youtube": "https://images.weserv.nl/?url={path}&w=640",
+    "x": "https://i0.wp.com/{path}"
+  },
+  "youtube": [
+    {
+      "handle": "USArmy",
+      "expect": "U.S. Army",
+      "display_name": "U.S. Army",
+      "org": "ARMY",
+      "account_class": "official_unit"
+    },
+    {
+      "handle": "USNavy",
+      "expect": "U.S. Navy",
+      "display_name": "U.S. Navy",
+      "org": "NAVY",
+      "account_class": "official_unit"
+    },
+    {
+      "handle": "USMC",
+      "expect": "Marine",
+      "display_name": "U.S. Marine Corps",
+      "org": "USMC",
+      "account_class": "official_unit"
+    }
+  ],
+  "x": {
+    "enabled": true,
+    "max_per_run": 20,
+    "ids": []
+  }
+}

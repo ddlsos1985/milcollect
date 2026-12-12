@@ -1,0 +1,65 @@
+[
+  {
+    "code": "DOD",
+    "parent": null,
+    "name_en": "Department of Defense / Department of War",
+    "name_zh": "国防部",
+    "level": 1,
+    "category": "dod",
+    "service": "joint"
+  },
+  {
+    "code": "ARMY",
+    "parent": "DOD",
+    "name_en": "United States Army",
+    "name_zh": "美国陆军",
+    "level": 2,
+    "category": "service",
+    "service": "army"
+  },
+  {
+    "code": "NAVY",
+    "parent": "DOD",
+    "name_en": "United States Navy",
+    "name_zh": "美国海军",
+    "level": 2,
+    "category": "service",
+    "service": "navy"
+  },
+  {
+    "code": "USAF",
+    "parent": "DOD",
+    "name_en": "United States Air Force",
+    "name_zh": "美国空军",
+    "level": 2,
+    "category": "service",
+    "service": "airforce"
+  },
+  {
+    "code": "USMC",
+    "parent": "DOD",
+    "name_en": "United States Marine Corps",
+    "name_zh": "美国海军陆战队",
+    "level": 2,
+    "category": "service",
+    "service": "marines"
+  },
+  {
+    "code": "USSF",
+    "parent": "DOD",
+    "name_en": "United States Space Force",
+    "name_zh": "美国太空军",
+    "level": 2,
+    "category": "service",
+    "service": "spaceforce"
+  },
+  {
+    "code": "USCG",
+    "parent": "DOD",
+    "name_en": "United States Coast Guard",
+    "name_zh": "美国海岸警卫队",
+    "level": 2,
+    "category": "service",
+    "service": "coastguard"
+  }
+]
