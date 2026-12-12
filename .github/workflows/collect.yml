@@ -33,6 +33,12 @@ jobs:
         run: python -m milcollect probe
         continue-on-error: true
 
+      - name: Discover gov feeds
+        env:
+          PYTHONPATH: collector
+        run: python -m milcollect probe --discover
+        continue-on-error: true
+
       - name: Collect
         env:
           PYTHONPATH: collector

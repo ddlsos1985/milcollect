@@ -151,10 +151,48 @@ def cmd_reclassify(_args) -> None:
     print(f"[reclassify] 已重算 {len(rows)} 条")
 
 
-def cmd_probe(_args) -> None:
+def _discover_feeds() -> list[str]:
+    """在各军种站点页面里找真实的 ArticleCS RSS 地址（只能在云端节点用）。"""
+    import re
+
+    from .utils import http_get
+
+    hosts = [
+        "www.navy.mil",
+        "www.marines.mil",
+        "www.spaceforce.mil",
+        "www.army.mil",
+        "www.news.uscg.mil",
+    ]
+    paths = ["/RSS/", "/rss/", "/RSS", "/News/RSS/", "/"]
+    pattern = re.compile(r"(?:/DesktopModules/ArticleCS/RSS\.ashx\?[^\"'\s<]+)")
+    found: set[str] = set()
+
+    for host in hosts:
+        for path in paths:
+            try:
+                raw = http_get(f"https://{host}{path}", timeout=20, retries=0)
+            except Exception:
+                continue
+            text = raw.decode("utf-8", "ignore")
+            for m in pattern.finditer(text):
+                url = m.group(0).replace("&amp;", "&")
+                found.add(f"https://{host}{url}")
+
+    return sorted(found)
+
+
+def cmd_probe(args) -> None:
     """实测当前节点对各个信源的可达性，用于确认「本机不可达 / 云端可达」。"""
     from .config import sources
     from .utils import http_get
+
+    if getattr(args, "discover", False):
+        got = _discover_feeds()
+        print(f"[discover] 找到 {len(got)} 个候选 RSS 地址")
+        for u in got:
+            print(f"[discover] {u}")
+        return
 
     cfg = sources()
     targets: list[tuple[str, str]] = []
@@ -229,7 +267,9 @@ def build_parser() -> argparse.ArgumentParser:
     lp.set_defaults(func=cmd_loop)
 
     sub.add_parser("status", help="查看库存状态").set_defaults(func=cmd_status)
-    sub.add_parser("probe", help="实测各信源可达性（云端跑一遍最准）").set_defaults(func=cmd_probe)
+    pb = sub.add_parser("probe", help="实测各信源可达性（云端跑一遍最准）")
+    pb.add_argument("--discover", action="store_true", help="在各军种站点抓取真实 RSS 地址")
+    pb.set_defaults(func=cmd_probe)
     return p
 
 
