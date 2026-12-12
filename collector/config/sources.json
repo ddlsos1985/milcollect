@@ -57,7 +57,7 @@
   },
   "gov_rss": {
     "enabled": true,
-    "note": "本机对 *.mil 全域不可达，仅在云端节点（GitHub Actions runner）执行；URL 为候选，执行前由 probe 实测确认。",
+    "note": "本机对 *.mil 全域不可达，仅在云端节点执行。云端实测：defense.gov、af.mil 可用；navy/spaceforce 返回空响应、marines 为空 feed，且这几个站点首页对非浏览器请求全量拦截，因此改为由 DVIDS 覆盖其内容。",
     "feeds": [
       {
         "url": "https://www.defense.gov/DesktopModules/ArticleCS/RSS.ashx?max=20&ContentType=1&Site=945",
@@ -70,16 +70,6 @@
         "lang": "en"
       },
       {
-        "url": "https://www.navy.mil/DesktopModules/ArticleCS/RSS.ashx?max=20&ContentType=1&Site=1060",
-        "platform_uid": "navy.mil",
-        "handle": "U.S. Navy",
-        "display_name": "美国海军",
-        "account_class": "official_unit",
-        "verification": "official_domain",
-        "org": "NAVY",
-        "lang": "en"
-      },
-      {
         "url": "https://www.af.mil/DesktopModules/ArticleCS/RSS.ashx?max=20&ContentType=1&Site=1",
         "platform_uid": "af.mil",
         "handle": "U.S. Air Force",
@@ -87,26 +77,6 @@
         "account_class": "official_unit",
         "verification": "official_domain",
         "org": "USAF",
-        "lang": "en"
-      },
-      {
-        "url": "https://www.marines.mil/DesktopModules/ArticleCS/RSS.ashx?max=20&ContentType=1&Site=2",
-        "platform_uid": "marines.mil",
-        "handle": "U.S. Marine Corps",
-        "display_name": "美国海军陆战队",
-        "account_class": "official_unit",
-        "verification": "official_domain",
-        "org": "USMC",
-        "lang": "en"
-      },
-      {
-        "url": "https://www.spaceforce.mil/DesktopModules/ArticleCS/RSS.ashx?max=20&ContentType=1&Site=3",
-        "platform_uid": "spaceforce.mil",
-        "handle": "U.S. Space Force",
-        "display_name": "美国太空军",
-        "account_class": "official_unit",
-        "verification": "official_domain",
-        "org": "USSF",
         "lang": "en"
       }
     ]
