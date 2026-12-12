@@ -27,6 +27,13 @@ def _run_source(name: str, limit: int, download: bool, media_dir: Path, video_bu
     if name == "dvids":
         from .platforms import dvids
         return dvids.collect(limit=limit, download=download, media_dir=media_dir)
+    if name == "dvids_unit":
+        from .platforms import dvids
+        umax = (config.sources().get("dvids_units") or {}).get("video_max_mb", 120)
+        return dvids.collect_units(
+            limit=limit, download=download, media_dir=media_dir,
+            video_budget=video_budget, max_video_mb=umax,
+        )
     if name == "rss":
         from .platforms import rss_media
         return rss_media.collect(limit=limit, download=download, media_dir=media_dir)
@@ -57,7 +64,10 @@ def cmd_collect(args) -> Path:
     run_dir.mkdir(parents=True, exist_ok=True)
 
     if args.source == "all":
-        names = ["dvids", "rss", "mirror"]
+        names = ["dvids", "dvids_unit", "rss", "mirror"]
+    elif args.source == "focus":
+        # 重点方向：美空军 + 陆军防空炮兵（本机可直连，无需云端）
+        names = ["dvids_unit", "gov_rss", "rss"]
     elif args.source == "cloud":
         # 云端节点专用：本机不可达的信源在这里跑，跑完打包回推
         names = ["dvids", "rss", "gov_rss", "truth", "youtube"]

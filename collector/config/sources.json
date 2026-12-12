@@ -23,6 +23,91 @@
       }
     ]
   },
+  "dvids_units": {
+    "enabled": true,
+    "note": "重点方向：美空军 + 美陆军防空炮兵(ADA)。/rss/unit/{数字ID} 是真按部队过滤的 feed；数字 ID 来自 https://www.dvidshub.net/unit/{代号}。本机可直连，视频 mp4 可直下。",
+    "video_max_mb": 120,
+    "units": [
+      {
+        "id": 651,
+        "handle": "32AAMDC",
+        "display_name": "第32陆军防空反导司令部",
+        "org": "ARMY"
+      },
+      {
+        "id": 1229,
+        "handle": "11ADABDE",
+        "display_name": "第11防空炮兵旅",
+        "org": "ARMY"
+      },
+      {
+        "id": 2362,
+        "handle": "263AAMDC",
+        "display_name": "第263防空反导司令部",
+        "org": "ARMY"
+      },
+      {
+        "id": 2440,
+        "handle": "1-1ADA",
+        "display_name": "第1防空炮兵团第1营",
+        "org": "ARMY"
+      },
+      {
+        "id": 137,
+        "handle": "USAFE",
+        "display_name": "美空军驻欧非司令部",
+        "org": "USAF"
+      },
+      {
+        "id": 1281,
+        "handle": "AFGSC",
+        "display_name": "空军全球打击司令部",
+        "org": "USAF"
+      },
+      {
+        "id": 539,
+        "handle": "AFSOC",
+        "display_name": "空军特种作战司令部",
+        "org": "USAF"
+      },
+      {
+        "id": 2194,
+        "handle": "AETC",
+        "display_name": "空军教育与训练司令部",
+        "org": "USAF"
+      },
+      {
+        "id": 724,
+        "handle": "366FW",
+        "display_name": "第366战斗机联队",
+        "org": "USAF"
+      },
+      {
+        "id": 8340,
+        "handle": "1FW",
+        "display_name": "第1战斗机联队",
+        "org": "USAF"
+      },
+      {
+        "id": 918,
+        "handle": "7BW",
+        "display_name": "第7轰炸机联队",
+        "org": "USAF"
+      },
+      {
+        "id": 787,
+        "handle": "15WG",
+        "display_name": "第15联队（太平洋空军）",
+        "org": "USAF"
+      },
+      {
+        "id": 1133,
+        "handle": "354FW",
+        "display_name": "第354战斗机联队",
+        "org": "USAF"
+      }
+    ]
+  },
   "rss": {
     "enabled": true,
     "feeds": [

@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import html
 import json
+import os
 import re
 import time
 import urllib.error
@@ -126,6 +127,57 @@ def download_media(url: str, dest_dir: Path, timeout: int = 45) -> dict | None:
         "local_file": str(path),
         "filesize": len(data),
         "media_type": "video" if ctype.startswith("video/") else "image",
+        "ext": ext,
+    }
+
+
+def download_file(url: str, dest_dir: Path, timeout: int = 600,
+                  max_bytes: int = 200 * 1024 * 1024, media_type: str = "video") -> dict | None:
+    """流式下载大文件（视频），带大小上限，按内容哈希命名。失败返回 None。"""
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    tmp = dest_dir / f".dl-{os.getpid()}-{abs(hash(url)) % 10 ** 8}.part"
+    digest = hashlib.sha256()
+    size = 0
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "*/*"})
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            total = int(resp.headers.get("Content-Length") or 0)
+            if total and total > max_bytes:
+                print(f"[media] 跳过 {total / 1048576:.0f}MB，超过上限 {max_bytes / 1048576:.0f}MB")
+                return None
+            with tmp.open("wb") as f:
+                while True:
+                    chunk = resp.read(1 << 20)
+                    if not chunk:
+                        break
+                    size += len(chunk)
+                    if size > max_bytes:
+                        f.close()
+                        tmp.unlink(missing_ok=True)
+                        return None
+                    digest.update(chunk)
+                    f.write(chunk)
+    except Exception as exc:
+        tmp.unlink(missing_ok=True)
+        print(f"[media] 下载失败 {url}：{exc}")
+        return None
+
+    if size < 1024:
+        tmp.unlink(missing_ok=True)
+        return None
+
+    sha = digest.hexdigest()
+    ext = guess_ext(url, "")
+    path = dest_dir / f"{sha[:20]}{ext}"
+    if path.exists():
+        tmp.unlink(missing_ok=True)
+    else:
+        tmp.replace(path)
+    return {
+        "sha256": sha,
+        "local_file": str(path),
+        "filesize": size,
+        "media_type": media_type,
         "ext": ext,
     }
 
