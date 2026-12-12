@@ -309,6 +309,13 @@ def cmd_social(args) -> None:
     print(f"[social] 已写入 {path}，共 {total} 个社交账号线索")
 
 
+def cmd_brief(args) -> None:
+    """生成按作战序列组织的态势周报。"""
+    from .brief import render_brief
+
+    print(f"[brief] 周报 -> {render_brief(days=args.days)}")
+
+
 def cmd_orbat(_args) -> None:
     """生成作战序列图谱。"""
     from .orbat import render_orbat
@@ -376,6 +383,9 @@ def build_parser() -> argparse.ArgumentParser:
     tl.set_defaults(func=cmd_translate)
     sub.add_parser("social", help="抓取各部队的 FB/X 账号线索").set_defaults(func=cmd_social)
     sub.add_parser("orbat", help="生成作战序列图谱").set_defaults(func=cmd_orbat)
+    br = sub.add_parser("brief", help="生成按作战序列组织的态势周报")
+    br.add_argument("--days", type=int, default=30)
+    br.set_defaults(func=cmd_brief)
     pb = sub.add_parser("probe", help="实测各信源可达性（云端跑一遍最准）")
     pb.add_argument("--discover", action="store_true", help="在各军种站点抓取真实 RSS 地址")
     pb.set_defaults(func=cmd_probe)

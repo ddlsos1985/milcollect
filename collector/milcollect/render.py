@@ -361,7 +361,7 @@ DASHBOARD_HTML = """<!doctype html>
 <header class="top"><div class="wrap">
   <div class="brand">美军信息跟踪 · 看板<span>MVP 闭环</span></div>
   <div class="meta">生成于 __GENERATED__<br>数据窗口 __RANGE__ · 参考时点 __REF__<br>
-    <a href="../reports/美军信息日报-__DATE__.html">当日日报</a><a href="美陆军防空反导作战序列图谱.html">作战序列图谱</a><a href="../美军社交媒体信息跟踪系统建设方案.html">建设方案</a>
+    <a href="../reports/美军信息日报-__DATE__.html">当日日报</a><a href="../reports/美陆军防空反导态势周报-__DATE__.html">态势周报</a><a href="美陆军防空反导作战序列图谱.html">作战序列图谱</a><a href="../美军社交媒体信息跟踪系统建设方案.html">建设方案</a>
   </div>
 </div></header>
 <div class="wrap">
