@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-12T07:59:45Z",
+  "generated_at": "2026-12-12T08:17:26Z",
   "source": "dvidshub unit pages",
   "units": [
     {
@@ -10,6 +10,24 @@
       "facebook": [
         "https://www.facebook.com/32ndAAMDC"
       ],
+      "x": [],
+      "fetch_status": "待接入：FB 需登录态 / X 无时间线接口"
+    },
+    {
+      "handle": "94AAMDC",
+      "display_name": "第94陆军防空反导司令部（太平洋）",
+      "org": "ARMY",
+      "dvids_unit_id": 1263,
+      "facebook": [],
+      "x": [],
+      "fetch_status": "待接入：FB 需登录态 / X 无时间线接口"
+    },
+    {
+      "handle": "10AAMDC",
+      "display_name": "第10陆军防空反导司令部（欧洲）",
+      "org": "ARMY",
+      "dvids_unit_id": 2018,
+      "facebook": [],
       "x": [],
       "fetch_status": "待接入：FB 需登录态 / X 无时间线接口"
     },

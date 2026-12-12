@@ -34,6 +34,12 @@ def _run_source(name: str, limit: int, download: bool, media_dir: Path, video_bu
             limit=limit, download=download, media_dir=media_dir,
             video_budget=video_budget, max_video_mb=umax,
         )
+    if name == "apify":
+        from .platforms import apify
+        return apify.collect(limit=limit, download=download, media_dir=media_dir)
+    if name == "gdelt":
+        from .platforms import gdelt
+        return gdelt.collect(limit=max(limit, 120), download=download, media_dir=media_dir)
     if name == "rss":
         from .platforms import rss_media
         return rss_media.collect(limit=limit, download=download, media_dir=media_dir)
@@ -67,7 +73,7 @@ def cmd_collect(args) -> Path:
         names = ["dvids", "dvids_unit", "rss", "mirror"]
     elif args.source == "focus":
         # 重点方向：美空军 + 陆军防空炮兵（本机可直连，无需云端）
-        names = ["dvids_unit", "gov_rss", "rss"]
+        names = ["dvids_unit", "gdelt", "rss"]
     elif args.source == "cloud":
         # 云端节点专用：本机不可达的信源在这里跑，跑完打包回推
         names = ["dvids", "rss", "gov_rss", "truth", "youtube"]
@@ -303,6 +309,13 @@ def cmd_social(args) -> None:
     print(f"[social] 已写入 {path}，共 {total} 个社交账号线索")
 
 
+def cmd_orbat(_args) -> None:
+    """生成作战序列图谱。"""
+    from .orbat import render_orbat
+
+    print(f"[orbat] 图谱 -> {render_orbat()}")
+
+
 def cmd_status(_args) -> None:
     conn = connect()
     rows = {
@@ -362,6 +375,7 @@ def build_parser() -> argparse.ArgumentParser:
     tl.add_argument("--sleep", type=float, default=0.6, help="每次请求间隔秒数")
     tl.set_defaults(func=cmd_translate)
     sub.add_parser("social", help="抓取各部队的 FB/X 账号线索").set_defaults(func=cmd_social)
+    sub.add_parser("orbat", help="生成作战序列图谱").set_defaults(func=cmd_orbat)
     pb = sub.add_parser("probe", help="实测各信源可达性（云端跑一遍最准）")
     pb.add_argument("--discover", action="store_true", help="在各军种站点抓取真实 RSS 地址")
     pb.set_defaults(func=cmd_probe)

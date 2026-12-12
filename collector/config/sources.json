@@ -35,6 +35,18 @@
         "org": "ARMY"
       },
       {
+        "id": 1263,
+        "handle": "94AAMDC",
+        "display_name": "第94陆军防空反导司令部（太平洋）",
+        "org": "ARMY"
+      },
+      {
+        "id": 2018,
+        "handle": "10AAMDC",
+        "display_name": "第10陆军防空反导司令部（欧洲）",
+        "org": "ARMY"
+      },
+      {
         "id": 1229,
         "handle": "11ADABDE",
         "display_name": "第11防空炮兵旅",
@@ -106,6 +118,46 @@
         "display_name": "第354战斗机联队",
         "org": "USAF"
       }
+    ]
+  },
+  "apify": {
+    "enabled": true,
+    "note": "Apify 托管 actor 打通 FB/X：境外住宅代理+平台自己的登录态，本机只调 API，不需要交 cookie。token 放 .local/apify_token.txt 或环境变量 APIFY_TOKEN。",
+    "max_items_per_target": 25,
+    "since": "2022-01-01",
+    "actors": {
+      "facebook": "apify~facebook-pages-scraper",
+      "x": "apidojo~tweet-scraper"
+    },
+    "facebook_pages": [
+      "https://www.facebook.com/32ndAAMDC",
+      "https://www.facebook.com/11thADAImperial",
+      "https://www.facebook.com/hqusafe",
+      "https://www.facebook.com/AirForceGlobalStrikeCommand",
+      "https://www.facebook.com/AirEducationandTrainingCommand",
+      "https://www.facebook.com/dyessa1",
+      "https://www.facebook.com/15thWing",
+      "https://www.facebook.com/EielsonAirForceBase"
+    ],
+    "x_accounts": [
+      "HQUSAFEAFAF",
+      "AFGlobalStrike",
+      "AETCommand",
+      "eielsonairforce"
+    ]
+  },
+  "gdelt": {
+    "enabled": true,
+    "note": "历史新闻索引通道：GDELT DOC 2.0，免密钥、支持时间窗检索，覆盖 2022 年以来。只存标题+链接+时间+域名，正文按可达性后续增量补。",
+    "years": [2022, 2023, 2024, 2025, 2026],
+    "max_per_query": 40,
+    "queries": [
+      "\"air defense artillery\"",
+      "\"Patriot battery\"",
+      "\"32nd AAMDC\"",
+      "\"94th AAMDC\"",
+      "\"10th AAMDC\"",
+      "\"69th ADA\""
     ]
   },
   "rss": {
