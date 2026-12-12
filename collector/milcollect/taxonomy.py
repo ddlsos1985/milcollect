@@ -4,16 +4,25 @@ from __future__ import annotations
 import re
 
 SERVICE_PATTERNS = {
-    "army": [r"\bU\.?S\.?\s+Army\b", r"\bArmy\b", r"\bUSACE\b", r"\bSoldiers?\b"],
+    "army": [r"\bU\.?S\.?\s+Army\b", r"\bArmy\b", r"\bUSACE\b", r"\bSoldiers?\b",
+             r"\bAir\s+Defense\s+Artillery\b", r"\bAAMDC\b", r"\bADA\s+(?:Brigade|Battalion|School)\b"],
     "navy": [r"\bU\.?S\.?\s+Navy\b", r"\bNavy\b", r"\bSailors?\b", r"\bUSS\s+\w+",
              r"\bFleet\b", r"\bCarrier\s+Strike\s+Group\b", r"\bAmphibious\s+Ready\s+Group\b"],
-    "airforce": [r"\bAir\s+Force\b", r"\bAirm[ae]n\b", r"\bUSAF\b"],
+    "airforce": [r"\bAir\s+Force\b", r"\bAirm[ae]n\b", r"\bUSAF\b", r"\bPACAF\b", r"\bUSAFE\b",
+                 r"\bAir\s+Combat\s+Command\b", r"\bGlobal\s+Strike\s+Command\b"],
     "marines": [r"\bMarine\s+Corps\b", r"\bMarines?\b", r"\bUSMC\b"],
     "spaceforce": [r"\bSpace\s+Force\b", r"\bGuardians?\b"],
     "coastguard": [r"\bCoast\s+Guard\b", r"\bCoast\s+Guardsm[ae]n\b"],
 }
 
+# 防空反导单独成标，是本项目的重点关注方向
 TAG_PATTERNS = {
+    "防空反导": [r"\bair\s+defen[cs]e\b", r"\bair\s+and\s+missile\s+defen[cs]e\b", r"\bAMD\b",
+                  r"\bAAMDC\b", r"\bADA\b", r"\bPatriot\b", r"\bPAC-?3\b", r"\bTHAAD\b",
+                  r"\bSHORAD\b", r"\bM-?SHORAD\b", r"\bIFPC\b", r"\bC-?RAM\b", r"\bAvenger\b",
+                  r"\bStinger\b", r"\bIron\s+Dome\b", r"\bcounter-?UAS\b", r"\bC-?UAS\b",
+                  r"\bcounter-?drone\b", r"\bintegrated\s+air\s+and\s+missile\s+defen[cs]e\b",
+                  r"\bIAMD\b", r"\bmissile\s+defen[cs]e\b", r"\binterceptor\b"],
     "部署调动": [r"\bdeploy(?:ed|ment|ing|s)?\b", r"\brotation\b", r"\brotat(?:e|ed|ing)\b",
                  r"\bforward[- ]deployed\b", r"\bmobiliz(?:e|ed|ation)\b", r"\bTDY\b", r"\bsurge\b"],
     "训练演训": [r"\bexercise[s]?\b", r"\btraining\b", r"\bdrill[s]?\b", r"\bwargame[s]?\b",

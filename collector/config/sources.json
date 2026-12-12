@@ -93,35 +93,8 @@
   },
   "youtube": {
     "enabled": true,
-    "note": "yt-dlp 只能在境外节点运行；expect 用于校验频道名，避免 handle 被抢注或改名后采到错误内容。",
+    "note": "重点方向：美空军 + 美陆军防空炮兵(ADA)。yt-dlp 只能在境外节点运行；expect 用于校验频道名，不符自动丢弃，未验证的 handle 会在日志里打印实际频道名供修正。",
     "channels": [
-      {
-        "url": "https://www.youtube.com/@USArmy/videos",
-        "handle": "USArmy",
-        "display_name": "U.S. Army",
-        "account_class": "official_unit",
-        "org": "ARMY",
-        "lang": "en",
-        "expect": "Army"
-      },
-      {
-        "url": "https://www.youtube.com/@USNavy/videos",
-        "handle": "USNavy",
-        "display_name": "U.S. Navy",
-        "account_class": "official_unit",
-        "org": "NAVY",
-        "lang": "en",
-        "expect": "Navy"
-      },
-      {
-        "url": "https://www.youtube.com/@marines/videos",
-        "handle": "marines",
-        "display_name": "U.S. Marine Corps",
-        "account_class": "official_unit",
-        "org": "USMC",
-        "lang": "en",
-        "expect": "Marine"
-      },
       {
         "url": "https://www.youtube.com/@USAirForce/videos",
         "handle": "USAirForce",
@@ -132,67 +105,121 @@
         "expect": "Air Force"
       },
       {
-        "url": "https://www.youtube.com/@SpaceForceDoD/videos",
+        "url": "https://www.youtube.com/@AirCombatCommand/videos",
+        "handle": "AirCombatCommand",
+        "display_name": "Air Combat Command",
+        "account_class": "official_unit",
+        "org": "USAF",
+        "lang": "en",
+        "expect": "Combat Command"
+      },
+      {
+        "url": "https://www.youtube.com/@AirMobilityCommand/videos",
+        "handle": "AirMobilityCommand",
+        "display_name": "Air Mobility Command",
+        "account_class": "official_unit",
+        "org": "USAF",
+        "lang": "en",
+        "expect": "Mobility"
+      },
+      {
+        "url": "https://www.youtube.com/@AirForceGlobalStrike/videos",
+        "handle": "AirForceGlobalStrike",
+        "display_name": "Air Force Global Strike Command",
+        "account_class": "official_unit",
+        "org": "USAF",
+        "lang": "en",
+        "expect": "Global Strike"
+      },
+      {
+        "url": "https://www.youtube.com/@PACAF/videos",
+        "handle": "PACAF",
+        "display_name": "Pacific Air Forces",
+        "account_class": "official_unit",
+        "org": "USAF",
+        "lang": "en",
+        "expect": "Pacific Air Forces"
+      },
+      {
+        "url": "https://www.youtube.com/@USAFE/videos",
+        "handle": "USAFE",
+        "display_name": "U.S. Air Forces in Europe",
+        "account_class": "official_unit",
+        "org": "USAF",
+        "lang": "en",
+        "expect": "Air Forces in Europe"
+      },
+      {
+        "url": "https://www.youtube.com/@FortSill/videos",
+        "handle": "FortSill",
+        "display_name": "Fort Sill / ADA School",
+        "account_class": "official_unit",
+        "org": "ARMY",
+        "lang": "en",
+        "expect": "Sill"
+      },
+      {
+        "url": "https://www.youtube.com/@USAADASCH/videos",
+        "handle": "USAADASCH",
+        "display_name": "U.S. Army Air Defense Artillery School",
+        "account_class": "official_unit",
+        "org": "ARMY",
+        "lang": "en",
+        "expect": "Air Defense"
+      },
+      {
+        "url": "https://www.youtube.com/@32ndAAMDC/videos",
+        "handle": "32ndAAMDC",
+        "display_name": "32nd Army Air and Missile Defense Command",
+        "account_class": "official_unit",
+        "org": "ARMY",
+        "lang": "en",
+        "expect": "Air Defense"
+      },
+      {
+        "url": "https://www.youtube.com/@11thADABrigade/videos",
+        "handle": "11thADABrigade",
+        "display_name": "11th Air Defense Artillery Brigade",
+        "account_class": "official_unit",
+        "org": "ARMY",
+        "lang": "en",
+        "expect": "Air Defense"
+      },
+      {
+        "url": "https://www.youtube.com/@31stADABrigade/videos",
+        "handle": "31stADABrigade",
+        "display_name": "31st Air Defense Artillery Brigade",
+        "account_class": "official_unit",
+        "org": "ARMY",
+        "lang": "en",
+        "expect": "Air Defense"
+      },
+      {
+        "url": "https://www.youtube.com/@108thADABrigade/videos",
+        "handle": "108thADABrigade",
+        "display_name": "108th Air Defense Artillery Brigade",
+        "account_class": "official_unit",
+        "org": "ARMY",
+        "lang": "en",
+        "expect": "Air Defense"
+      },
+      {
+        "url": "https://www.youtube.com/@USArmy/videos",
+        "handle": "USArmy",
+        "display_name": "U.S. Army",
+        "account_class": "official_unit",
+        "org": "ARMY",
+        "lang": "en",
+        "expect": "Army"
+      },
+      {
+        "url": "https://www.youtube.com/@SpaceForceDoD",
         "handle": "SpaceForceDoD",
         "display_name": "U.S. Space Force",
         "account_class": "official_unit",
         "org": "USSF",
         "lang": "en",
         "expect": "Space Force"
-      },
-      {
-        "url": "https://www.youtube.com/@USCoastGuard/videos",
-        "handle": "USCoastGuard",
-        "display_name": "U.S. Coast Guard",
-        "account_class": "official_unit",
-        "org": "USCG",
-        "lang": "en",
-        "expect": "Coast Guard"
-      },
-      {
-        "url": "https://www.youtube.com/@DeptofDefense/videos",
-        "handle": "DeptofDefense",
-        "display_name": "U.S. Department of Defense",
-        "account_class": "official_unit",
-        "org": "DOD",
-        "lang": "en",
-        "expect": "Defense"
-      },
-      {
-        "url": "https://www.youtube.com/@centcom/videos",
-        "handle": "centcom",
-        "display_name": "U.S. Central Command",
-        "account_class": "official_unit",
-        "org": "DOD",
-        "lang": "en",
-        "expect": "CENTCOM"
-      },
-      {
-        "url": "https://www.youtube.com/@7thFleet/videos",
-        "handle": "7thFleet",
-        "display_name": "U.S. 7th Fleet",
-        "account_class": "official_unit",
-        "org": "NAVY",
-        "lang": "en",
-        "expect": "7th Fleet"
-      },
-      {
-        "url": "https://www.youtube.com/@usnavalacademy/videos",
-        "handle": "usnavalacademy",
-        "display_name": "U.S. Naval Academy",
-        "account_class": "official_unit",
-        "org": "NAVY",
-        "lang": "en",
-        "expect": "Naval Academy"
-      },
-      {
-        "url": "https://www.youtube.com/@82ndAirborneDiv/videos",
-        "handle": "82ndAirborneDiv",
-        "display_name": "82nd Airborne Division",
-        "account_class": "official_unit",
-        "org": "ARMY",
-        "lang": "en",
-        "expect": "82nd"
       }
     ]
   }

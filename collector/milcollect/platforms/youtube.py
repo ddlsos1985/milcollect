@@ -59,6 +59,19 @@ def _download_video(vid: str, page_url: str, dest_dir: Path, max_height: int = 7
     }
 
 
+def _channel_title(url: str) -> str:
+    """flat-playlist 的条目里没有 channel 字段，回退到一次 playlist 级查询。"""
+    try:
+        proc = subprocess.run(
+            ["yt-dlp", "--flat-playlist", "--playlist-end", "1", "--dump-single-json", "--no-warnings", url],
+            capture_output=True, text=True, encoding="utf-8", errors="ignore", timeout=180,
+        )
+        data = json.loads(proc.stdout or "{}")
+    except Exception:
+        return ""
+    return data.get("title") or data.get("channel") or data.get("uploader") or ""
+
+
 def _load_archive(path: Path | None) -> set[str]:
     if not path or not path.exists():
         return set()
@@ -147,7 +160,13 @@ def collect(
 
         # 频道名校验：handle 可能被抢注或改名，名字不符就整条丢弃
         expect = ch.get("expect")
-        real_name = (entries[0].get("channel") or "") if entries else ""
+        real_name = ""
+        if entries:
+            f0 = entries[0]
+            real_name = (f0.get("channel") or f0.get("playlist_title")
+                         or f0.get("uploader") or f0.get("playlist_uploader") or "")
+        if not real_name:
+            real_name = _channel_title(ch["url"])
         if expect and expect.lower() not in real_name.lower():
             print(f"[youtube] 跳过 {ch['handle']}：实际频道名「{real_name or '未知'}」与预期「{expect}」不符")
             continue
