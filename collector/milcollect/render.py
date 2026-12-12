@@ -75,7 +75,7 @@ def build_payload(limit: int = 800) -> dict:
         for m in media_map.get(p["id"], []):
             rel = _media_rel(m["local_path"])
             if rel:
-                media.append({"path": rel, "type": m["media_type"], "alt": m["alt_text"] or ""})
+                media.append({"path": rel, "type": m["media_type"], "alt": m["alt_text"] or "", "role": m["role"] or ""})
         items.append({
             "id": p["id"],
             "platform": p["platform"],
@@ -177,6 +177,10 @@ font-size:11px;letter-spacing:.08em;padding:3px 8px;border-radius:3px;text-trans
 .chip.svc{background:#e3eef4;color:#1b4a6b}
 .chip.tag{background:#f6ead6;color:#8a4a05}
 .chip.plat{background:#122c47;color:#fff;letter-spacing:.08em;text-transform:uppercase}
+.chip.vid{background:#c0392b;color:#fff}
+.thumb .vbadge{position:absolute;right:10px;top:10px;background:#c0392b;color:#fff;font-size:11px;
+  padding:3px 9px;border-radius:99px;letter-spacing:.04em;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.mbody video,.m-body video{width:100%;max-height:420px;border-radius:6px;margin:8px 0;background:#000}
 .card.noimg .body{padding:18px 16px 14px;border-left:3px solid var(--navy)}
 .card h3{font-size:15.5px;line-height:1.45;margin:0;font-family:"Source Han Serif SC","Noto Serif SC",serif;font-weight:600}
 .card p{margin:0;font-size:12.8px;color:#4d5864;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -226,15 +230,19 @@ const fmt = s => { if(!s) return '—'; const d = new Date(s); if(isNaN(d)) retu
 const svcName = {army:'陆军',navy:'海军',airforce:'空军',marines:'海军陆战队',spaceforce:'太空军',coastguard:'海岸警卫队',other:'未分类'};
 
 function card(it){
-  const hasMedia = it.media.length > 0;
-  const chips = (hasMedia ? '' : `<span class="chip plat">${esc(it.platform)}</span>`)
+  const img = it.media.find(m=>m.type!=='video');
+  const hasImg = !!img;
+  const hasVideo = it.media.some(m=>m.type==='video');
+  const chips = (hasImg ? '' : `<span class="chip plat">${esc(it.platform)}</span>`)
+    + (hasVideo && !hasImg ? `<span class="chip vid">▶ 视频</span>` : '')
     + it.services.map(s=>`<span class="chip svc">${esc(svcName[s]||s)}</span>`).join('')
     + it.tags.slice(0,2).map(t=>`<span class="chip tag">${esc(t)}</span>`).join('');
   const title = it.title || (it.text||'').slice(0,60) || '（无标题）';
-  const thumb = hasMedia
-    ? `<div class="thumb" style="background-image:url('${esc(it.media[0].path)}')"><span class="plat">${esc(it.platform)}</span></div>`
+  const vbadge = hasVideo ? '<span class="vbadge">▶ 视频</span>' : '';
+  const thumb = hasImg
+    ? `<div class="thumb" style="background-image:url('${esc(img.path)}')">${vbadge}<span class="plat">${esc(it.platform)}</span></div>`
     : '';
-  return `<article class="card ${hasMedia?'':'noimg'}" data-id="${it.id}">
+  return `<article class="card ${hasImg?'':'noimg'}" data-id="${it.id}">
     ${thumb}
     <div class="body">
       <div class="chips">${chips}</div>
@@ -270,7 +278,10 @@ function openModal(id){
   const it = ITEMS.find(x=>String(x.id)===String(id)); if(!it) return;
   $('#m-title').textContent = it.title || '（无标题）';
   $('#m-sub').textContent = `${it.platform.toUpperCase()} · ${it.account} · ${fmt(it.published)}`;
-  const media = it.media.map(m=>`<img src="${esc(m.path)}" alt="${esc(m.alt)}">`).join('');
+  const vids = it.media.filter(m=>m.type==='video')
+    .map(m=>`<video controls preload="metadata" src="${esc(m.path)}"></video>`).join('');
+  const media = it.media.filter(m=>m.type!=='video')
+    .map(m=>`<img src="${esc(m.path)}" alt="${esc(m.alt)}">`).join('');
   const raw = esc(JSON.stringify(it.raw||{}, null, 2));
   $('#m-body').innerHTML = `
     <table class="metatable">
@@ -282,6 +293,7 @@ function openModal(id){
       <tr><td>分类</td><td>${esc(it.service_label)} · ${esc((it.tags||[]).join('、')||'—')}</td></tr>
       <tr><td>原贴</td><td><a href="${esc(it.url)}" target="_blank" rel="noreferrer">${esc(it.url)}</a></td></tr>
     </table>
+    ${vids}
     ${media}
     <div class="txt">${esc(it.text||'（无正文）')}</div>
     <details><summary>原始数据（采集时点）</summary><pre>${raw}</pre></details>

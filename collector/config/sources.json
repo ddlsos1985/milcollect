@@ -92,7 +92,8 @@
     ]
   },
   "youtube": {
-    "enabled": false,
+    "enabled": true,
+    "note": "yt-dlp 只能在境外节点运行；expect 用于校验频道名，避免 handle 被抢注或改名后采到错误内容。",
     "channels": [
       {
         "url": "https://www.youtube.com/@USArmy/videos",
@@ -100,7 +101,8 @@
         "display_name": "U.S. Army",
         "account_class": "official_unit",
         "org": "ARMY",
-        "lang": "en"
+        "lang": "en",
+        "expect": "Army"
       },
       {
         "url": "https://www.youtube.com/@USNavy/videos",
@@ -108,7 +110,89 @@
         "display_name": "U.S. Navy",
         "account_class": "official_unit",
         "org": "NAVY",
-        "lang": "en"
+        "lang": "en",
+        "expect": "Navy"
+      },
+      {
+        "url": "https://www.youtube.com/@marines/videos",
+        "handle": "marines",
+        "display_name": "U.S. Marine Corps",
+        "account_class": "official_unit",
+        "org": "USMC",
+        "lang": "en",
+        "expect": "Marine"
+      },
+      {
+        "url": "https://www.youtube.com/@USAirForce/videos",
+        "handle": "USAirForce",
+        "display_name": "U.S. Air Force",
+        "account_class": "official_unit",
+        "org": "USAF",
+        "lang": "en",
+        "expect": "Air Force"
+      },
+      {
+        "url": "https://www.youtube.com/@SpaceForceDoD/videos",
+        "handle": "SpaceForceDoD",
+        "display_name": "U.S. Space Force",
+        "account_class": "official_unit",
+        "org": "USSF",
+        "lang": "en",
+        "expect": "Space Force"
+      },
+      {
+        "url": "https://www.youtube.com/@USCoastGuard/videos",
+        "handle": "USCoastGuard",
+        "display_name": "U.S. Coast Guard",
+        "account_class": "official_unit",
+        "org": "USCG",
+        "lang": "en",
+        "expect": "Coast Guard"
+      },
+      {
+        "url": "https://www.youtube.com/@DeptofDefense/videos",
+        "handle": "DeptofDefense",
+        "display_name": "U.S. Department of Defense",
+        "account_class": "official_unit",
+        "org": "DOD",
+        "lang": "en",
+        "expect": "Defense"
+      },
+      {
+        "url": "https://www.youtube.com/@centcom/videos",
+        "handle": "centcom",
+        "display_name": "U.S. Central Command",
+        "account_class": "official_unit",
+        "org": "DOD",
+        "lang": "en",
+        "expect": "CENTCOM"
+      },
+      {
+        "url": "https://www.youtube.com/@7thFleet/videos",
+        "handle": "7thFleet",
+        "display_name": "U.S. 7th Fleet",
+        "account_class": "official_unit",
+        "org": "NAVY",
+        "lang": "en",
+        "expect": "7th Fleet"
+      },
+      {
+        "url": "https://www.youtube.com/@usnavalacademy/videos",
+        "handle": "usnavalacademy",
+        "display_name": "U.S. Naval Academy",
+        "account_class": "official_unit",
+        "org": "NAVY",
+        "lang": "en",
+        "expect": "Naval Academy"
+      },
+      {
+        "url": "https://www.youtube.com/@82ndAirborneDiv/videos",
+        "handle": "82ndAirborneDiv",
+        "display_name": "82nd Airborne Division",
+        "account_class": "official_unit",
+        "org": "ARMY",
+        "lang": "en",
+        "expect": "82nd"
       }
     ]
   }

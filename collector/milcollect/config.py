@@ -21,6 +21,7 @@ DIRS = {
     "web": ROOT / "web",
     "reports": ROOT / "reports",
     "logs": ROOT / "logs",
+    "state": ROOT / "state",
 }
 
 DB_PATH = DIRS["db"] / "mil.db"

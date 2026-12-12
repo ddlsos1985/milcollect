@@ -39,12 +39,20 @@ jobs:
         run: python -m milcollect probe --discover
         continue-on-error: true
 
+      - name: Restore video archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p state
+          gh release download shard-latest --pattern yt_archive.txt --dir state --clobber 2>/dev/null \
+            || echo "无历史视频归档，本次按首次运行处理"
+
       - name: Collect
         env:
           PYTHONPATH: collector
         run: |
           python -m milcollect init
-          python -m milcollect collect --source cloud --limit 12
+          python -m milcollect collect --source cloud --limit 12 --video 6
           python -m milcollect status
 
       - name: Pack
@@ -71,7 +79,12 @@ jobs:
             gh release create "$TAG" --title "云端采集 shard" --notes "滚动更新，仅保留最新一份" --latest
           fi
           for a in $(gh release view "$TAG" --json assets -q '.assets[].name'); do
-            gh release delete-asset "$TAG" "$a" --yes
+            case "$a" in
+              shard-*) gh release delete-asset "$TAG" "$a" --yes ;;
+            esac
           done
           gh release upload "$TAG" dist/shard-*.zip dist/shard-*.zip.sha256 --clobber
+          if [ -f state/yt_archive.txt ]; then
+            gh release upload "$TAG" state/yt_archive.txt --clobber
+          fi
           gh release edit "$TAG" --latest

@@ -23,7 +23,7 @@ def cmd_init(_args) -> None:
     print(f"[init] 目录：outbox / dist / inbox / storage / web / reports 已就绪")
 
 
-def _run_source(name: str, limit: int, download: bool, media_dir: Path):
+def _run_source(name: str, limit: int, download: bool, media_dir: Path, video_budget: int = 0, archive: Path | None = None):
     if name == "dvids":
         from .platforms import dvids
         return dvids.collect(limit=limit, download=download, media_dir=media_dir)
@@ -38,7 +38,10 @@ def _run_source(name: str, limit: int, download: bool, media_dir: Path):
         return truth.collect(limit=limit, download=download, media_dir=media_dir)
     if name == "youtube":
         from .platforms import youtube
-        return youtube.collect(limit=limit, download=download, media_dir=media_dir)
+        return youtube.collect(
+            limit=limit, download=download, media_dir=media_dir,
+            video_budget=video_budget, archive=archive,
+        )
     if name == "mirror":
         from .platforms import mirror
         return mirror.collect(limit=limit, download=download, media_dir=media_dir)
@@ -67,7 +70,11 @@ def cmd_collect(args) -> Path:
 
     for name in names:
         try:
-            result = _run_source(name, args.limit, not args.no_media, media_dir)
+            result = _run_source(
+                name, args.limit, not args.no_media, media_dir,
+                video_budget=getattr(args, "video", 0),
+                archive=DIRS["state"] / "yt_archive.txt",
+            )
         except Exception as exc:
             print(f"[collect] {name} 失败：{exc}")
             continue
@@ -257,6 +264,7 @@ def build_parser() -> argparse.ArgumentParser:
     c.add_argument("--source", default="all", help="all | cloud | dvids | rss | gov_rss | truth | youtube | mirror，可逗号组合")
     c.add_argument("--limit", type=int, default=30, help="每个源/频道的条数上限")
     c.add_argument("--no-media", action="store_true", help="只取元数据，不下载媒体")
+    c.add_argument("--video", type=int, default=0, help="本批次最多下载多少个视频本体（0=只取封面）")
     c.set_defaults(func=cmd_collect)
 
     pk = sub.add_parser("pack", help="打包 shard")
@@ -274,6 +282,7 @@ def build_parser() -> argparse.ArgumentParser:
     lp.add_argument("--source", default="all")
     lp.add_argument("--limit", type=int, default=30)
     lp.add_argument("--no-media", action="store_true")
+    lp.add_argument("--video", type=int, default=0)
     lp.set_defaults(func=cmd_loop)
 
     sub.add_parser("status", help="查看库存状态").set_defaults(func=cmd_status)
