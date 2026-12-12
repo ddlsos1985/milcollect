@@ -141,6 +141,11 @@ def cmd_loop(args) -> None:
     run_dir = cmd_collect(args)
     shard = pack(run_dir)
     ingest(shard)
+    # 入库后补译，再渲染，保证看板出来就是双语
+    from .translate import translate_pending
+
+    stats = translate_pending(limit=40)
+    print(f"[loop] 翻译：标题 {stats['title_ok']} / 正文 {stats['text_ok']} / 失败 {stats['failed']}")
     render_all()
 
 
@@ -243,6 +248,61 @@ def cmd_probe(args) -> None:
     print(f"[probe] 可达 {ok}/{len(targets)}")
 
 
+def cmd_translate(args) -> None:
+    """补齐中英双语：把英文标题/摘要翻成中文并缓存。"""
+    from .translate import translate_pending
+
+    init_db()
+    stats = translate_pending(limit=args.limit, refresh=args.refresh, sleep=args.sleep)
+    print(f"[translate] 处理 {stats['total']} 条：标题成功 {stats['title_ok']} / 正文成功 {stats['text_ok']} / 失败 {stats['failed']}")
+
+
+SOCIAL_SKIP = {"facebook.com/2008/fbml", "facebook.com/dvids", "twitter.com/dvidshub"}
+
+
+def cmd_social(args) -> None:
+    """从 DVIDS 部队页抓取各部队的 Facebook / X 账号，落盘成台账。"""
+    import re as _re
+
+    from .config import CONFIG_DIR, sources
+    from .utils import http_get
+
+    units = (sources().get("dvids_units") or {}).get("units", [])
+    pat = _re.compile(r"https?://(?:www\.)?(?:facebook\.com|fb\.com|x\.com|twitter\.com)/[A-Za-z0-9_.\-/]+")
+    out = {"generated_at": now_iso(), "source": "dvidshub unit pages", "units": []}
+
+    for u in units:
+        try:
+            html = http_get(f"https://www.dvidshub.net/unit/{u['handle']}", timeout=30).decode("utf-8", "ignore")
+        except Exception as exc:
+            print(f"[social] {u['handle']} 页面获取失败：{exc}")
+            continue
+        links = set()
+        for m in pat.finditer(html):
+            link = m.group(0).rstrip("/")
+            key = link.replace("https://", "").replace("http://", "").replace("www.", "").lower()
+            if key in SOCIAL_SKIP:
+                continue
+            links.add(link)
+        fb = sorted(l for l in links if "facebook" in l or "fb.com" in l)
+        xs = sorted(l for l in links if "twitter" in l or "x.com" in l)
+        out["units"].append({
+            "handle": u["handle"],
+            "display_name": u.get("display_name"),
+            "org": u.get("org"),
+            "dvids_unit_id": u.get("id"),
+            "facebook": fb,
+            "x": xs,
+            "fetch_status": "待接入：FB 需登录态 / X 无时间线接口",
+        })
+        print(f"[social] {u['handle']:<12} FB {len(fb)} / X {len(xs)}")
+
+    path = CONFIG_DIR / "social_targets.json"
+    path.write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
+    total = sum(len(u["facebook"]) + len(u["x"]) for u in out["units"])
+    print(f"[social] 已写入 {path}，共 {total} 个社交账号线索")
+
+
 def cmd_status(_args) -> None:
     conn = connect()
     rows = {
@@ -296,6 +356,12 @@ def build_parser() -> argparse.ArgumentParser:
     lp.set_defaults(func=cmd_loop)
 
     sub.add_parser("status", help="查看库存状态").set_defaults(func=cmd_status)
+    tl = sub.add_parser("translate", help="补齐中英双语（标题+摘要）")
+    tl.add_argument("--limit", type=int, default=40)
+    tl.add_argument("--refresh", action="store_true", help="连已翻过的也重翻")
+    tl.add_argument("--sleep", type=float, default=0.6, help="每次请求间隔秒数")
+    tl.set_defaults(func=cmd_translate)
+    sub.add_parser("social", help="抓取各部队的 FB/X 账号线索").set_defaults(func=cmd_social)
     pb = sub.add_parser("probe", help="实测各信源可达性（云端跑一遍最准）")
     pb.add_argument("--discover", action="store_true", help="在各军种站点抓取真实 RSS 地址")
     pb.set_defaults(func=cmd_probe)

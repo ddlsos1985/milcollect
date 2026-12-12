@@ -35,6 +35,14 @@ def _excerpt(text: str, limit: int = 180) -> str:
     return t[:limit] + ("…" if len(t) > limit else "")
 
 
+def _opt(row, name: str) -> str:
+    """老库可能没有双语列，取不到就当空。"""
+    try:
+        return row[name] or ""
+    except Exception:
+        return ""
+
+
 def _media_rel(local_path: str | None) -> str | None:
     if not local_path:
         return None
@@ -82,7 +90,9 @@ def build_payload(limit: int = 800) -> dict:
             "account": p["account_name"] or p["account_handle"] or "—",
             "handle": p["account_handle"],
             "title": p["title"] or "",
+            "title_zh": _opt(p, "title_zh"),
             "text": p["text_raw"] or "",
+            "text_zh": _opt(p, "text_zh"),
             "url": p["url"] or "",
             "published": p["published_at"],
             "collected": p["collected_at"],
@@ -178,6 +188,11 @@ font-size:11px;letter-spacing:.08em;padding:3px 8px;border-radius:3px;text-trans
 .chip.tag{background:#f6ead6;color:#8a4a05}
 .chip.plat{background:#122c47;color:#fff;letter-spacing:.08em;text-transform:uppercase}
 .chip.vid{background:#c0392b;color:#fff}
+.langbtn{font:inherit;font-size:12.5px;padding:7px 12px;border:1px solid #c6d2dc;background:#fff;
+  color:#122c47;border-radius:6px;cursor:pointer}
+.langbtn:hover{background:#eef4f8}
+.card .alt{font-size:12px;color:#7c8b99;line-height:1.5;margin:2px 0 0}
+.mbody .txt.alt,.m-body .txt.alt{color:#7c8b99;font-size:13px;border-top:1px dashed #dfe6ec;padding-top:8px}
 .thumb .vbadge{position:absolute;right:10px;top:10px;background:#c0392b;color:#fff;font-size:11px;
   padding:3px 9px;border-radius:99px;letter-spacing:.04em;box-shadow:0 1px 4px rgba(0,0,0,.25)}
 .mbody video,.m-body video{width:100%;max-height:420px;border-radius:6px;margin:8px 0;background:#000}
@@ -228,6 +243,8 @@ const esc = s => (s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'
 const fmt = s => { if(!s) return '—'; const d = new Date(s); if(isNaN(d)) return s;
   return d.toLocaleString('zh-CN',{hour12:false,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}); };
 const svcName = {army:'陆军',navy:'海军',airforce:'空军',marines:'海军陆战队',spaceforce:'太空军',coastguard:'海岸警卫队',other:'未分类'};
+let LANG = localStorage.getItem('bcLang') || 'both';
+const LANG_LABEL = {both:'双语', zh:'中文', en:'英文'};
 
 function card(it){
   const img = it.media.find(m=>m.type!=='video');
@@ -237,7 +254,17 @@ function card(it){
     + (hasVideo && !hasImg ? `<span class="chip vid">▶ 视频</span>` : '')
     + it.services.map(s=>`<span class="chip svc">${esc(svcName[s]||s)}</span>`).join('')
     + it.tags.slice(0,2).map(t=>`<span class="chip tag">${esc(t)}</span>`).join('');
-  const title = it.title || (it.text||'').slice(0,60) || '（无标题）';
+  const tEn = it.title || (it.text||'').slice(0,60) || '（无标题）';
+  const tZh = it.title_zh || '';
+  const bEn = it.text || '', bZh = it.text_zh || '';
+  let head, body, alt = '';
+  if(LANG==='zh'){ head = tZh || tEn; body = bZh || bEn; }
+  else if(LANG==='en'){ head = tEn; body = bEn; }
+  else {
+    head = tZh || tEn;
+    body = bZh || bEn;
+    if(tZh && tZh !== tEn) alt = `<div class="alt">${esc(tEn)}</div>`;
+  }
   const vbadge = hasVideo ? '<span class="vbadge">▶ 视频</span>' : '';
   const thumb = hasImg
     ? `<div class="thumb" style="background-image:url('${esc(img.path)}')">${vbadge}<span class="plat">${esc(it.platform)}</span></div>`
@@ -246,8 +273,9 @@ function card(it){
     ${thumb}
     <div class="body">
       <div class="chips">${chips}</div>
-      <h3>${esc(title)}</h3>
-      <p>${esc(it.text||'')}</p>
+      <h3>${esc(head)}</h3>
+      ${alt}
+      <p>${esc(body)}</p>
       <div class="foot"><span>${esc(it.account)}</span><span>${fmt(it.published)}</span></div>
     </div>
   </article>`;
@@ -276,7 +304,9 @@ function apply(){
 
 function openModal(id){
   const it = ITEMS.find(x=>String(x.id)===String(id)); if(!it) return;
-  $('#m-title').textContent = it.title || '（无标题）';
+  $('#m-title').textContent = (LANG === 'en')
+    ? (it.title || '（无标题）')
+    : (it.title_zh || it.title || '（无标题）');
   $('#m-sub').textContent = `${it.platform.toUpperCase()} · ${it.account} · ${fmt(it.published)}`;
   const vids = it.media.filter(m=>m.type==='video')
     .map(m=>`<video controls preload="metadata" src="${esc(m.path)}"></video>`).join('');
@@ -295,7 +325,8 @@ function openModal(id){
     </table>
     ${vids}
     ${media}
-    <div class="txt">${esc(it.text||'（无正文）')}</div>
+    <div class="txt">${esc(it.text_zh || it.text || '（无正文）')}</div>
+    ${it.text_zh && it.text ? `<div class="txt alt">${esc(it.text)}</div>` : ''}
     <details><summary>原始数据（采集时点）</summary><pre>${raw}</pre></details>
     <a class="btn" href="${esc(it.url)}" target="_blank" rel="noreferrer">打开原贴</a>`;
   $('#overlay').classList.add('on');
@@ -307,6 +338,17 @@ document.addEventListener('click', e=>{
 });
 document.addEventListener('keydown', e=>{ if(e.key==='Escape') $('#overlay').classList.remove('on'); });
 ['q','svc','tag','src','sort'].forEach(id=>document.getElementById(id).addEventListener('input', apply));
+const _lb = document.getElementById('langbtn');
+if(_lb){
+  _lb.textContent = LANG_LABEL[LANG] || '双语';
+  _lb.addEventListener('click', ()=>{
+    const order = ['both','zh','en'];
+    LANG = order[(order.indexOf(LANG) + 1) % order.length];
+    localStorage.setItem('bcLang', LANG);
+    _lb.textContent = LANG_LABEL[LANG];
+    apply();
+  });
+}
 apply();
 """
 
@@ -338,6 +380,7 @@ DASHBOARD_HTML = """<!doctype html>
         <select id="tag">__TAG_OPTIONS__</select>
         <select id="src">__SRC_OPTIONS__</select>
         <select id="sort"><option value="desc">最新在前</option><option value="asc">最早在前</option></select>
+        <button id="langbtn" type="button" class="langbtn">双语</button>
         <span id="count"></span>
       </div>
       <div id="list" class="grid"></div>

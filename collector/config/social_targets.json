@@ -1,0 +1,147 @@
+{
+  "generated_at": "2026-12-12T07:59:45Z",
+  "source": "dvidshub unit pages",
+  "units": [
+    {
+      "handle": "32AAMDC",
+      "display_name": "第32陆军防空反导司令部",
+      "org": "ARMY",
+      "dvids_unit_id": 651,
+      "facebook": [
+        "https://www.facebook.com/32ndAAMDC"
+      ],
+      "x": [],
+      "fetch_status": "待接入：FB 需登录态 / X 无时间线接口"
+    },
+    {
+      "handle": "11ADABDE",
+      "display_name": "第11防空炮兵旅",
+      "org": "ARMY",
+      "dvids_unit_id": 1229,
+      "facebook": [
+        "https://www.facebook.com/11thADAImperial"
+      ],
+      "x": [],
+      "fetch_status": "待接入：FB 需登录态 / X 无时间线接口"
+    },
+    {
+      "handle": "263AAMDC",
+      "display_name": "第263防空反导司令部",
+      "org": "ARMY",
+      "dvids_unit_id": 2362,
+      "facebook": [],
+      "x": [],
+      "fetch_status": "待接入：FB 需登录态 / X 无时间线接口"
+    },
+    {
+      "handle": "1-1ADA",
+      "display_name": "第1防空炮兵团第1营",
+      "org": "ARMY",
+      "dvids_unit_id": 2440,
+      "facebook": [],
+      "x": [],
+      "fetch_status": "待接入：FB 需登录态 / X 无时间线接口"
+    },
+    {
+      "handle": "USAFE",
+      "display_name": "美空军驻欧非司令部",
+      "org": "USAF",
+      "dvids_unit_id": 137,
+      "facebook": [
+        "https://www.facebook.com/hqusafe"
+      ],
+      "x": [
+        "https://twitter.com/HQUSAFEAFAF"
+      ],
+      "fetch_status": "待接入：FB 需登录态 / X 无时间线接口"
+    },
+    {
+      "handle": "AFGSC",
+      "display_name": "空军全球打击司令部",
+      "org": "USAF",
+      "dvids_unit_id": 1281,
+      "facebook": [
+        "https://www.facebook.com/AirForceGlobalStrikeCommand"
+      ],
+      "x": [
+        "https://twitter.com/AFGlobalStrike"
+      ],
+      "fetch_status": "待接入：FB 需登录态 / X 无时间线接口"
+    },
+    {
+      "handle": "AFSOC",
+      "display_name": "空军特种作战司令部",
+      "org": "USAF",
+      "dvids_unit_id": 539,
+      "facebook": [],
+      "x": [],
+      "fetch_status": "待接入：FB 需登录态 / X 无时间线接口"
+    },
+    {
+      "handle": "AETC",
+      "display_name": "空军教育与训练司令部",
+      "org": "USAF",
+      "dvids_unit_id": 2194,
+      "facebook": [
+        "https://www.facebook.com/AirEducationandTrainingCommand"
+      ],
+      "x": [
+        "https://twitter.com/AETCommand"
+      ],
+      "fetch_status": "待接入：FB 需登录态 / X 无时间线接口"
+    },
+    {
+      "handle": "366FW",
+      "display_name": "第366战斗机联队",
+      "org": "USAF",
+      "dvids_unit_id": 724,
+      "facebook": [],
+      "x": [],
+      "fetch_status": "待接入：FB 需登录态 / X 无时间线接口"
+    },
+    {
+      "handle": "1FW",
+      "display_name": "第1战斗机联队",
+      "org": "USAF",
+      "dvids_unit_id": 8340,
+      "facebook": [],
+      "x": [],
+      "fetch_status": "待接入：FB 需登录态 / X 无时间线接口"
+    },
+    {
+      "handle": "7BW",
+      "display_name": "第7轰炸机联队",
+      "org": "USAF",
+      "dvids_unit_id": 918,
+      "facebook": [
+        "https://www.facebook.com/dyessa1"
+      ],
+      "x": [],
+      "fetch_status": "待接入：FB 需登录态 / X 无时间线接口"
+    },
+    {
+      "handle": "15WG",
+      "display_name": "第15联队（太平洋空军）",
+      "org": "USAF",
+      "dvids_unit_id": 787,
+      "facebook": [
+        "https://www.facebook.com/15thWing"
+      ],
+      "x": [],
+      "fetch_status": "待接入：FB 需登录态 / X 无时间线接口"
+    },
+    {
+      "handle": "354FW",
+      "display_name": "第354战斗机联队",
+      "org": "USAF",
+      "dvids_unit_id": 1133,
+      "facebook": [
+        "https://www.facebook.com/EielsonAirForceBase"
+      ],
+      "x": [
+        "https://twitter.com/eielsonairforce"
+      ],
+      "fetch_status": "待接入：FB 需登录态 / X 无时间线接口"
+    }
+  ]
+}

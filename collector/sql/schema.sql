@@ -64,6 +64,8 @@ CREATE TABLE IF NOT EXISTS post (
   thread_root_native_id TEXT,
   quoted_native_id     TEXT,
   title                TEXT,
+  title_zh             TEXT,
+  text_zh              TEXT,
   published_at         TEXT,
   collected_at         TEXT NOT NULL,
   lang                 TEXT,

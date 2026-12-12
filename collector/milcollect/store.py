@@ -21,6 +21,11 @@ def init_db() -> None:
     sql = SCHEMA_PATH.read_text(encoding="utf-8")
     conn = connect()
     conn.executescript(sql)
+    # 轻量迁移：老库补列，保证增量升级不需要重建
+    cols = {r["name"] for r in conn.execute("PRAGMA table_info(post)")}
+    for col in ("title_zh", "text_zh"):
+        if col not in cols:
+            conn.execute(f"ALTER TABLE post ADD COLUMN {col} TEXT")
     conn.commit()
     conn.close()
     seed_orgs()
