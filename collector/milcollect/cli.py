@@ -152,7 +152,7 @@ def cmd_reclassify(_args) -> None:
 
 
 def _discover_feeds() -> list[str]:
-    """在各军种站点页面里找真实的 ArticleCS RSS 地址（只能在云端节点用）。"""
+    """在各军种站点页面里找真实的 RSS 地址（只能在云端节点用）。"""
     import re
 
     from .utils import http_get
@@ -164,20 +164,30 @@ def _discover_feeds() -> list[str]:
         "www.army.mil",
         "www.news.uscg.mil",
     ]
-    paths = ["/RSS/", "/rss/", "/RSS", "/News/RSS/", "/"]
-    pattern = re.compile(r"(?:/DesktopModules/ArticleCS/RSS\.ashx\?[^\"'\s<]+)")
+    paths = ["/", "/RSS/", "/rss/", "/RSS", "/News/RSS/"]
+    articlecs = re.compile(r"/DesktopModules/ArticleCS/RSS\.ashx\?[^\"'\s<]+")
+    xml_link = re.compile(r"href=[\"']([^\"']+\.(?:xml|rss))[\"']", re.I)
     found: set[str] = set()
 
     for host in hosts:
         for path in paths:
             try:
                 raw = http_get(f"https://{host}{path}", timeout=20, retries=0)
-            except Exception:
+            except Exception as exc:
+                print(f"[discover] {host}{path} -> {type(exc).__name__}")
                 continue
             text = raw.decode("utf-8", "ignore")
-            for m in pattern.finditer(text):
-                url = m.group(0).replace("&amp;", "&")
-                found.add(f"https://{host}{url}")
+            hits = set()
+            for m in articlecs.finditer(text):
+                hits.add(f"https://{host}{m.group(0).replace('&amp;', '&')}")
+            for m in xml_link.finditer(text):
+                u = m.group(1)
+                if u.startswith("http"):
+                    hits.add(u)
+                elif u.startswith("/"):
+                    hits.add(f"https://{host}{u}")
+            print(f"[discover] {host}{path} -> {len(raw)} B, 命中 {len(hits)}")
+            found |= hits
 
     return sorted(found)
 
